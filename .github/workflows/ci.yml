@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Reproduce the published evaluation
+        run: |
+          textguard evaluate --data data/sms.tsv --model naive-bayes | tee /tmp/nb.json
+          python - <<'PY'
+          import json
+          metrics = json.load(open('/tmp/nb.json'))
+          assert metrics["accuracy"] > 0.95, metrics
+          assert metrics["precision"] > 0.95, metrics
+          assert metrics["recall"] > 0.75, metrics
+          print("naive bayes within the published range:", metrics["f1"])
+          PY
+      - name: Train and classify a message
+        run: |
+          textguard train --data data/sms.tsv --out /tmp/model.json
+          textguard predict --model /tmp/model.json --text "Congratulations! You won a free prize, call 0800123456 now"
