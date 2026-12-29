@@ -132,3 +132,9 @@ textguard predict --model model.json --text "Congratulations! You won a free pri
 ## License
 
 MIT (الداتاسِت ليها شروطها، شوف `data/README.md`)
+
+## Interview question
+
+**Naive Bayes beats logistic regression on this corpus. When would you still not ship Naive Bayes?**
+
+When the score itself has to mean something. NB's probabilities are badly calibrated - it is a ranking machine with a strong independence assumption - so a threshold of 0.9 does not mean a 90% chance of spam. With asymmetric costs (a false positive bins a real message) you want either a tuned logistic regression or NB with calibration, and you would choose the operating point from the cost ratio, not from the F1 maximum.
