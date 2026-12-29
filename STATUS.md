@@ -12,5 +12,5 @@
 | --- | --- | --- |
 | Uploaded | done | this repository |
 | Explained | done | the README explains why NB wins here and what zero false positives at 82% recall means |
-| Practiced | done | trained and evaluated end to end, both models, real numbers |
-| Mastered | **not claimed** | would need a second corpus and a calibrated threshold justified by a stated cost ratio |
+| Practiced | **not recorded** | the rule is that this level needs Youssef to have solved an exercise himself; nothing stored here is evidence of that |
+| Mastered | **not recorded** | needs evidence beyond the level above, and the cell stays empty without it |
