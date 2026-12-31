@@ -41,6 +41,18 @@ class TokenizeTests(unittest.TestCase):
     def test_bigrams_join_with_underscore(self):
         self.assertEqual(ngrams(["a", "b", "c"], 2), ["a_b", "b_c"])
 
+    def test_tfidf_values_match_the_formula_in_the_readme(self):
+        # 1 + log(count/total + 1) times log((1 + N)/(1 + df)) + 1, L2-normalised.
+        # Pinned on a three-document corpus so the README and the code stay equal.
+        vocab = Vocabulary().build(["free entry", "free money"], min_df=1, use_bigrams=True)
+        vector = vocab.transform("free free entry", use_bigrams=True)
+        by_feature = {feature: vector[index] for feature, index in vocab.index.items() if index in vector}
+
+        self.assertAlmostEqual(1.0, sum(v * v for v in vector.values()), places=9)
+        self.assertAlmostEqual(0.500491, by_feature["free"], places=6)
+        self.assertAlmostEqual(0.612172, by_feature["entry"], places=6)
+        self.assertAlmostEqual(0.612172, by_feature["free_entry"], places=6)
+
     def test_featurize_includes_words_and_bigrams(self):
         features = featurize("free entry", use_bigrams=True)
         self.assertIn("free", features)

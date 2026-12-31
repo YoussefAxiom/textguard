@@ -62,7 +62,7 @@ $ textguard predict --model model.json --text "Can you send me the slides from t
 1. **Tokenise** with typed placeholders: `__url__`, `__email__`, `__money__`, `__number__`, `__longnumber__`. In spam, "call 0800…" and "win $1000" carry as much signal as the words around them, so they are kept as features instead of being thrown away. Stopwords are dropped; single characters are ignored.
 2. **Featurise** with unigrams plus word bigrams (`free_entry`, `claim_now`), which is where a lot of the accuracy comes from.
 3. **Build a vocabulary** keeping features that appear in at least `--min-df` documents (default 2), sorted by document frequency.
-4. **Vectorise** with sublinear TF (`1 + log(tf/total)`) times smoothed IDF, then L2-normalise, so long messages do not dominate.
+4. **Vectorise** with sublinear TF (`1 + log(count/total + 1)`) times smoothed IDF (`log((1 + N) / (1 + df)) + 1`), then L2-normalise, so long messages do not dominate. `tests/test_textguard.py` pins those numbers on a three-document corpus, so the formula in this line and the formula in `features.py` cannot drift apart.
 5. **Train** either multinomial NB (Laplace `alpha=1`, all arithmetic in log space) or logistic regression (SGD, L2, 12 epochs, deterministic seed).
 6. **Evaluate** with stratified k-fold cross-validation: every fold keeps the spam/ham ratio, predictions are pooled, and precision/recall/F1/accuracy are computed from the confusion matrix by hand.
 
@@ -74,14 +74,14 @@ textguard/features.py    vocabulary, document frequencies, TF-IDF
 textguard/model.py       Naive Bayes, logistic regression, save/load as JSON
 textguard/evaluate.py    confusion matrix, metrics, stratified folds, cross-validation
 textguard/cli.py         train | evaluate | predict
-tests/                   21 tests, no network, tiny fixture
+tests/                   22 tests, no network, tiny fixture
 data/sms.tsv             the SMS Spam Collection (source and licence in data/README.md)
 ```
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v    # 21 tests
+python -m unittest discover -s tests -v    # 22 tests
 ```
 
 Covered: placeholders and stopwords, bigrams, `min_df` filtering, vector normalisation, an empty vector for unknown text, vocabulary round-trip, both models separating a toy corpus, save/load round-trips preserving predictions, the sign of the decision score, confusion-matrix maths including the zero-division case, stratified folds keeping class balance and covering every index once, an end-to-end cross-validation, dataset parsing, and the CLI's train/predict/evaluate paths plus its usage error.
@@ -125,7 +125,7 @@ textguard train --data data/sms.tsv --out model.json
 textguard predict --model model.json --text "Congratulations! You won a free prize, call 0800123456 now"
 ```
 
-**الاختبارات:** ٢١ اختبار من غير إنترنت على fixture صغير، وCI بيعيد التقييم ويتأكد إن الأرقام مش أقل من الحدود المكتوبة.
+**الاختبارات:** ٢٢ اختبار من غير إنترنت على fixture صغير، وCI بيعيد التقييم ويتأكد إن الأرقام مش أقل من الحدود المكتوبة.
 
 **حدود واضحة:** الداتاسِت من ٢٠١١ فالأرقام بتوصف الكوربس ده مش إنبوكسك، والموديل bag-of-words من غير أي معرفة بسمعة المرسل أو الهيدرز، والـscore log-odds مش احتمال معايَر.
 
