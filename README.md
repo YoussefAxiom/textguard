@@ -8,6 +8,10 @@ Pure Python 3.10+, standard library only, about 1 second to train and evaluate o
 
 [![ci](https://github.com/YoussefAxiom/textguard/actions/workflows/ci.yml/badge.svg)](https://github.com/YoussefAxiom/textguard/actions/workflows/ci.yml)
 
+## Why there is no live demo
+
+`textguard` is a library and a command-line tool: it trains and evaluates against a local corpus file and prints JSON. There is no server to host, so the demo is the command itself - see [Use it](#use-it) below, and the real `evaluate` output above.
+
 ## Results on the SMS Spam Collection (5,574 messages, 747 spam)
 
 Stratified 5-fold cross-validation, pooled predictions over all folds:
