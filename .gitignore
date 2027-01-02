@@ -4,3 +4,12 @@ __pycache__/
 build/
 dist/
 *.json.model
+
+# local secrets and key files
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
